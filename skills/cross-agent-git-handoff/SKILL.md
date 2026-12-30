@@ -31,12 +31,14 @@ Run `git rev-parse --is-inside-work-tree` at the project root.
 
 1. Run:
    - `git status`
-   - `git log -n 5 --oneline`
-   - `git diff HEAD`
+   - `git log -n 5 --stat` (shows full commit bodies—including WIP handoff notes—and touched files)
+   - `git diff HEAD` (shows uncommitted changes only)
    to understand what the user or another agent changed recently and avoid repeating failed attempts.
-2. Follow any project-level `AGENTS.md` as the shared source of truth for durable project rules.
-3. If a merge, rebase, or cherry-pick is in progress, stop and ask before editing or committing.
-4. **Never touch unrelated work**: do not revert, overwrite, reset, stash, or auto-commit existing uncommitted edits made by the user or another agent.
+2. For any recent commit relevant to the current task, run `git show <hash>` to inspect its actual diff.
+3. Follow any project-level `AGENTS.md` as the shared source of truth for durable project rules.
+4. If a merge, rebase, or cherry-pick is in progress, stop and ask before editing or committing.
+5. **Track pre-existing dirty files**: note every staged, unstaged, or untracked path shown by `git status`. If the task requires editing a file that is already dirty, **stop and ask the user first** so user edits and agent edits are not mixed into one commit.
+6. **Never touch unrelated work**: do not revert, overwrite, reset, stash, or auto-commit existing uncommitted edits made by the user or another agent.
 
 ## 3. After Editing (Stage Only Your Files & Local Commit)
 
@@ -49,9 +51,12 @@ Pick the commit prefix matching the active agent:
 
 Rules:
 
-1. **Stage ONLY the files you created or modified**:
-   `git add -- <file1> <file2> ...`
-   Never run `git add -A` or `git add .` when unrelated uncommitted edits exist. Never stage secrets or large generated files.
+1. **Stage and commit ONLY the files you created or modified** (so pre-staged unrelated files are never swept into your commit):
+   ```bash
+   git add -- <file1> <file2> ...
+   git commit --only -m "<subject>" -m "<body>" -- <file1> <file2> ...
+   ```
+   Passing `--only -- <files>` commits strictly the listed paths (including new files staged with `git add --`) while leaving any pre-staged unrelated files intact in the index. For very long messages, use `-F <temp-file-outside-repo>` instead of creating a temp file inside the working tree. Never run `git add -A` or `git add .` when unrelated uncommitted edits exist. Never stage secrets or large generated files.
 2. **Completed & verified work**:
    Commit locally as `[<agent>] <type>: <what and why>` (e.g., `fix`, `feat`, `refactor`, `docs`, `chore`), with a concise body summarizing what changed, why, and how it was verified.
 3. **Incomplete or blocked work (WIP handoff)**:
@@ -69,4 +74,4 @@ After committing, run:
 - `git status --short`
 - `git log -n 1 --stat`
 
-Confirm that only your intended files are included in the commit, any pre-existing unrelated edits remain untouched in the working tree, and nothing was pushed to a remote.
+Confirm that only your intended files are included in the commit, any pre-existing staged or unstaged unrelated edits remain untouched in their original state, and nothing was pushed to a remote.
