@@ -6,7 +6,7 @@ Personal reusable agent skills for Antigravity, Codex, Claude Code, and other co
 
 | Skill | Description |
 | --- | --- |
-| [`cross-agent-git-handoff`](./skills/cross-agent-git-handoff/SKILL.md) | Manage local Git handoffs across coding agents (`[antigravity]`, `[codex]`, `[claude]`, etc.) and users: inspect recent context before editing, preserve unrelated uncommitted edits, stage only your own files, create `[<agent>] wip:` handoff commits when blocked/incomplete, never `git push` unprompted, and initialize local Git tracking (`git init` + `.gitignore` check + `[init]` baseline commit) when explicitly invoked on a project without a Git tree. |
+| [`cross-agent-git-handoff`](./skills/cross-agent-git-handoff/SKILL.md) | Help agents take turns in the same local Git repository. Each commit points to the code that changed, explains why and records what was checked. For unfinished work, it also names the blocker and the next step. The next agent starts with the relevant handoff and reads only the code needed for the task. |
 
 ## Install on Other Devices
 
