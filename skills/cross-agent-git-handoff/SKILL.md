@@ -27,11 +27,11 @@ Assume the next agent has the repository and the user's request, but no chat his
 
 ## 3. Write a handoff the next agent can use
 
-Make one local commit per logical change after verification. Use `[codex]`, `[claude]`, `[antigravity]` or the active agent's name. Put a searchable feature or symbol in the subject. Keep the body short, in the project's language.
+Make one local commit per logical change after running the relevant check. Failing or unverified work goes in a `wip` commit that says so. Use `[codex]`, `[claude]`, `[antigravity]` or the active agent's name. Put a searchable feature or symbol in the subject. Keep the body short, in the project's language.
 
 - **Completed** — `[<agent>] <type>: <specific outcome>`. Give the goal or reason, the behavior change with a repo-relative path and symbol or section, and the check and its result. State any verification gap.
 - **Unfinished** — use `[<agent>] wip: <task>` only when handing off actual unfinished changes. Include useful failed attempts, what remains blocked and one concrete next action. When resuming, reference the earlier WIP hash and say what remains or was resolved.
-- Record a decision or rejected approach only if it prevents repeated work. Omit empty fields, secrets, chat transcripts and exhaustive file lists. If commits are disallowed, give the same concise handoff in the reply. Never create an empty checkpoint.
+- Record a decision or rejected approach only if it prevents repeated work. Omit empty fields, secrets, chat transcripts and exhaustive file lists. If commits are disallowed, give the same concise handoff in the reply and remind the user that it was not committed and should be passed to the next agent before switching. Never create an empty checkpoint.
 
 Example of an unfinished handoff:
 
@@ -57,7 +57,7 @@ Only manage and commit changes you made yourself. Leave everyone else's staged, 
   git commit --only -m "<subject>" -m "<body>" -- <paths>
   ```
   Verify `git diff --cached -- <paths>` contains only your edits. `--only -- <paths>` commits strictly the listed paths while leaving any pre-staged unrelated files intact in the index. For very long messages, use `-F <temp-file-outside-repo>` instead of creating a temp file inside the working tree.
-- **If a file still mixes your edits with someone else's uncommitted edits**: do **not** run interactive `git add -p` and do **not** commit that file with others' edits mixed in—skip committing that file and include the concise handoff summary in your reply.
+- **If a file still mixes your edits with someone else's uncommitted edits**: do **not** run interactive `git add -p` and do **not** commit that file with others' edits mixed in—skip committing that file, include the concise handoff summary in your reply, and explicitly remind the user that those changes were not committed so they should pass the handoff note to the next agent before switching.
 
 After committing, compare `git status --short` and `git log -1 --stat` with the starting state. Verify only your intended files were committed and unrelated staged and unstaged edits remain in their original state.
 
